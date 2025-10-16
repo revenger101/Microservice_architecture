@@ -157,4 +157,66 @@ public class PaymentController {
             return ResponseEntity.badRequest().body(response);
         }
     }
+
+    // NEW CRUD ENDPOINTS
+
+    /**
+     * Get payment by ID
+     * GET /payments/{id}
+     */
+    @GetMapping("/{id}")
+    public Payment getPayment(@PathVariable Long id) {
+        return paymentService.getPayment(id);
+    }
+
+    /**
+     * Get all payments
+     * GET /payments
+     */
+    @GetMapping
+    public List<Payment> getAllPayments() {
+        return paymentService.getAllPayments();
+    }
+
+    /**
+     * Get payment history for a specific client
+     * GET /payments/client/{clientId}
+     */
+    @GetMapping("/client/{clientId}")
+    public ResponseEntity<Map<String, Object>> getClientPaymentHistory(@PathVariable Long clientId) {
+        try {
+            List<Payment> payments = paymentService.getClientPaymentHistory(clientId);
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("clientId", clientId);
+            response.put("payments", payments);
+            response.put("paymentCount", payments.size());
+
+            // Calculate total amount
+            double totalAmount = payments.stream()
+                .mapToDouble(Payment::getAmount)
+                .sum();
+            response.put("totalAmount", totalAmount);
+
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", false);
+            response.put("error", e.getMessage());
+            return ResponseEntity.badRequest().body(response);
+        }
+    }
+
+    /**
+     * Delete payment by ID
+     * DELETE /payments/{id}
+     */
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Map<String, String>> deletePayment(@PathVariable Long id) {
+        paymentService.deletePayment(id);
+        return ResponseEntity.ok(Map.of(
+            "message", "Payment deleted successfully",
+            "paymentId", id.toString()
+        ));
+    }
 }

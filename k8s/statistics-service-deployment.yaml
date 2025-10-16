@@ -1,0 +1,81 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: statistics-service
+  namespace: microservices
+  labels:
+    app: statistics-service
+    tier: backend
+    component: microservice
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: statistics-service
+  template:
+    metadata:
+      labels:
+        app: statistics-service
+        tier: backend
+        component: microservice
+    spec:
+      containers:
+      - name: statistics-service
+        image: microservice_architecture-statistics-service:latest
+        imagePullPolicy: Never  # For local development
+        ports:
+        - containerPort: 8084
+          name: http
+          protocol: TCP
+        env:
+        - name: SERVER_PORT
+          value: "8084"
+        - name: SPRING_PROFILES_ACTIVE
+          valueFrom:
+            configMapKeyRef:
+              name: microservices-config
+              key: SPRING_PROFILES_ACTIVE
+        - name: CLIENT_SERVICE_URL
+          valueFrom:
+            configMapKeyRef:
+              name: microservices-config
+              key: CLIENT_SERVICE_URL
+        - name: COMMAND_SERVICE_URL
+          valueFrom:
+            configMapKeyRef:
+              name: microservices-config
+              key: COMMAND_SERVICE_URL
+        - name: PAYMENT_SERVICE_URL
+          valueFrom:
+            configMapKeyRef:
+              name: microservices-config
+              key: PAYMENT_SERVICE_URL
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /statistics/health
+            port: 8084
+          initialDelaySeconds: 60
+          periodSeconds: 30
+          timeoutSeconds: 10
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /statistics/health
+            port: 8084
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        lifecycle:
+          preStop:
+            exec:
+              command: ["/bin/sh", "-c", "sleep 15"]
+      restartPolicy: Always
+      terminationGracePeriodSeconds: 30

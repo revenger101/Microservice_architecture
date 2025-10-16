@@ -63,7 +63,33 @@ services:
       command-service:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8083/payments/validate-client/1"]
+      test: ["CMD", "curl", "-f", "http://localhost:8083/payments"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  statistics-service:
+    build:
+      context: ./statistics-service
+      dockerfile: Dockerfile
+    container_name: statistics-service
+    ports:
+      - "8084:8084"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - SERVER_PORT=8084
+    networks:
+      - microservices-network
+    depends_on:
+      client-service:
+        condition: service_healthy
+      command-service:
+        condition: service_healthy
+      payment-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8084/statistics/health"]
       interval: 30s
       timeout: 10s
       retries: 3

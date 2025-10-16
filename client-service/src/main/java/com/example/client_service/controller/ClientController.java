@@ -2,9 +2,12 @@ package com.example.client_service.controller;
 
 import com.example.client_service.model.Client;
 import com.example.client_service.service.ClientService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/clients")
@@ -21,4 +24,18 @@ public class ClientController {
 
     @PostMapping
     public Client create(@RequestBody Client c){ return service.save(c); }
+
+    @PutMapping("/{id}")
+    public Client update(@PathVariable Long id, @RequestBody Client client) {
+        return service.update(id, client);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Map<String, String>> delete(@PathVariable Long id) {
+        service.delete(id);
+        return ResponseEntity.ok(Map.of(
+            "message", "Client deleted successfully",
+            "clientId", id.toString()
+        ));
+    }
 }

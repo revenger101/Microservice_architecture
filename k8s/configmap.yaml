@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: microservices-config
+  namespace: microservices
+  labels:
+    app: microservices
+data:
+  # Spring Boot configuration
+  SPRING_PROFILES_ACTIVE: "kubernetes"
+  
+  # Service URLs for Kubernetes DNS
+  CLIENT_SERVICE_URL: "http://client-service.microservices.svc.cluster.local:8081"
+  COMMAND_SERVICE_URL: "http://command-service.microservices.svc.cluster.local:8082"
+  PAYMENT_SERVICE_URL: "http://payment-service.microservices.svc.cluster.local:8083"
+  STATISTICS_SERVICE_URL: "http://statistics-service.microservices.svc.cluster.local:8084"
+  
+  # Database configuration
+  H2_CONSOLE_ENABLED: "true"
+  
+  # Logging configuration
+  LOGGING_LEVEL_ROOT: "INFO"
+  LOGGING_LEVEL_COM_EXAMPLE: "DEBUG"

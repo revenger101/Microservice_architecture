@@ -1,0 +1,38 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: statistics-service
+  namespace: microservices
+  labels:
+    app: statistics-service
+    tier: backend
+    component: microservice
+spec:
+  type: ClusterIP
+  ports:
+  - port: 8084
+    targetPort: 8084
+    protocol: TCP
+    name: http
+  selector:
+    app: statistics-service
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: statistics-service-nodeport
+  namespace: microservices
+  labels:
+    app: statistics-service
+    tier: backend
+    component: microservice
+spec:
+  type: NodePort
+  ports:
+  - port: 8084
+    targetPort: 8084
+    nodePort: 30084
+    protocol: TCP
+    name: http
+  selector:
+    app: statistics-service

@@ -4,12 +4,15 @@ import com.example.payment_service.DTO.Client;
 import com.example.payment_service.DTO.Order;
 import com.example.payment_service.model.Payment;
 import com.example.payment_service.repository.PaymentRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 @Service
 public class PaymentService {
@@ -17,9 +20,9 @@ public class PaymentService {
     private final PaymentRepository paymentRepository;
     private final RestTemplate restTemplate;
 
-    // Service URLs - using Docker service names for container networking
-    private static final String CLIENT_SERVICE_URL = "http://client-service:8081";
-    private static final String COMMAND_SERVICE_URL = "http://command-service:8082";
+    // Service URLs - using environment variables for flexible deployment
+    private static final String CLIENT_SERVICE_URL = System.getenv().getOrDefault("CLIENT_SERVICE_URL", "http://client-service:8081");
+    private static final String COMMAND_SERVICE_URL = System.getenv().getOrDefault("COMMAND_SERVICE_URL", "http://command-service:8082");
 
     public PaymentService(PaymentRepository paymentRepository, RestTemplate restTemplate) {
         this.paymentRepository = paymentRepository;
@@ -129,5 +132,44 @@ public class PaymentService {
         } catch (Exception e) {
             throw new RuntimeException("Error creating order and payment: " + e.getMessage());
         }
+    }
+
+    /**
+     * Get payment by ID
+     */
+    public Payment getPayment(Long id) {
+        Optional<Payment> payment = paymentRepository.findById(id);
+        if (payment.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Payment not found with ID: " + id);
+        }
+        return payment.get();
+    }
+
+    /**
+     * Get all payments
+     */
+    public List<Payment> getAllPayments() {
+        return paymentRepository.findAll();
+    }
+
+    /**
+     * Get payment history for a specific client
+     */
+    public List<Payment> getClientPaymentHistory(Long clientId) {
+        // First validate that the client exists
+        validateClient(clientId);
+        return paymentRepository.findByClientId(clientId);
+    }
+
+    /**
+     * Delete payment by ID
+     */
+    public void deletePayment(Long id) {
+        Optional<Payment> payment = paymentRepository.findById(id);
+        if (payment.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Payment not found with ID: " + id);
+        }
+
+        paymentRepository.deleteById(id);
     }
 }

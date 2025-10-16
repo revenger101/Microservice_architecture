@@ -1,0 +1,38 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: command-service
+  namespace: microservices
+  labels:
+    app: command-service
+    tier: backend
+    component: microservice
+spec:
+  type: ClusterIP
+  ports:
+  - port: 8082
+    targetPort: 8082
+    protocol: TCP
+    name: http
+  selector:
+    app: command-service
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: command-service-nodeport
+  namespace: microservices
+  labels:
+    app: command-service
+    tier: backend
+    component: microservice
+spec:
+  type: NodePort
+  ports:
+  - port: 8082
+    targetPort: 8082
+    nodePort: 30082
+    protocol: TCP
+    name: http
+  selector:
+    app: command-service
